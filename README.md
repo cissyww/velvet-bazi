@@ -2,6 +2,8 @@
 
 一个说人话的八字解读 skill，给 Claude（claude.ai、Claude Code）使用。
 
+> **English:** A Claude skill for plain-language BaZi (Four Pillars) readings. A deterministic script computes the chart and daily/monthly cycles; Claude interprets with a clear purpose: see the structure, choose the fast path, treat low seasons as part of a cycle rather than the end of the story, and put your energy into the present. Readings are in Chinese with English terms.
+
 **八字是参考，是一种看清自己的语言。它最有价值的地方不在「盘里有什么」，而在落到生活里怎么用：顺势而为。**
 
 1. **看见结构，是为了选路。** 每一股力量都有快路和慢路，解读的终点是帮你看见此刻顺的方向，选快路。
@@ -33,7 +35,7 @@
 
 ```bash
 git clone https://github.com/<your-account>/bazi-reading ~/.claude/skills/bazi-reading
-pip install lunar-python
+pip install -r ~/.claude/skills/bazi-reading/requirements.txt
 ```
 
 **claude.ai**：把这个文件夹打包成 zip，在 skills 设置里上传。只上传 `SKILL.md` 也能用：脚本完整附在 `SKILL.md` 的附录 B 里，Claude 会在需要时自己写出来再运行。
@@ -43,6 +45,16 @@ pip install lunar-python
 这个 skill 不存任何人的出生资料。想让「这周怎么样」自动带上你和家人、宠物，就把盘告诉 Claude 的记忆，或者写进项目说明 / `CLAUDE.md`，例如：
 
 > 我的八字是 X X X X。我家狗狗叫小白，八字是 丙申 癸巳 庚戌（没有时柱）。我问这周或这段时间的运势时，两张盘一起读，并写怎么照顾小白。
+
+## 仓库结构
+
+```
+SKILL.md                 skill 本体（Claude 读的说明，附录 B 含完整脚本）
+scripts/bazi_calc.py     排盘与流年流月流日的计算脚本
+tests/                   脚本测试
+examples/                示例输出
+requirements.txt         Python 依赖
+```
 
 ## 测试
 
