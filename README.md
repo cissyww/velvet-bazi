@@ -44,9 +44,11 @@
 **Claude Code**
 
 ```bash
-git clone https://github.com/<your-account>/bazi-reading ~/.claude/skills/bazi-reading
+git clone https://github.com/cissyww/velvet-bazi ~/.claude/skills/bazi-reading
 pip install -r ~/.claude/skills/bazi-reading/requirements.txt
 ```
+
+安装后 skill 的名字是 `bazi-reading`，Claude 会在你问八字相关的问题时自动调用。
 
 **claude.ai**：把这个文件夹打包成 zip，在 skills 设置里上传。只上传 `SKILL.md` 也能用：脚本完整附在 `SKILL.md` 的附录 B 里，Claude 会在需要时自己写出来再运行。
 
