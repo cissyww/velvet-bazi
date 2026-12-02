@@ -1,6 +1,8 @@
-# bazi-reading · 八字解读 Skill
+# Velvet BaZi · 八字解读
 
-一个说人话的八字解读 skill，给 Claude（claude.ai、Claude Code）使用。
+**不算命，帮你选路。** 一个说人话的八字 skill，给 Claude（claude.ai、Claude Code）使用。
+
+由 Cissy 创作 · Velvet Oracle
 
 > **English:** A Claude skill for plain-language BaZi (Four Pillars) readings. A deterministic script computes the chart and daily/monthly cycles; Claude interprets with a clear purpose: see the structure, choose the fast path, treat low seasons as part of a cycle rather than the end of the story, and put your energy into the present. Readings are in Chinese with English terms.
 
@@ -9,6 +11,14 @@
 1. **看见结构，是为了选路。** 每一股力量都有快路和慢路，解读的终点是帮你看见此刻顺的方向，选快路。
 2. **低谷是周期里的一段，不是故事的结局。** 讲到逆风的时候，一定讲清楚它为什么难、为什么正常、什么时候转出去、现在能做什么。
 3. **释怀过去，精力放在当下。** 回看过去，是为了明白「原来那时是那样的季节」，从而放下自责；不是为了证明盘有多准。
+
+## 作者的话
+
+> 八字对我最有用的时候，不是它「算准」了什么，而是它让我看懂自己正在经历的季节。看懂了，就知道什么时候往前，什么时候休息；走到低谷的时候，也知道这不是故事的结局。
+>
+> 我希望它也帮你做到这件事：释怀过去，把力气放在当下，在快路和慢路之间，选那条更顺的路。
+>
+> Cissy · Velvet Oracle
 
 ## 它能做什么
 
