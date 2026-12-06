@@ -37,6 +37,25 @@ def test_cli_three_pillars():
                           "chart", "--date", "2016-05-28"], capture_output=True, text=True).stdout
     assert "丙申 癸巳 庚戌" in out
 
+def test_strength_golden():
+    # 虚构示例盘，数字写进 references/xiji-method.md 的示例，改打分规则时两处一起改
+    sup, drain, pct, label, deling = b.strength(["甲子", "丙寅", "戊辰", "庚申"])
+    assert (sup, drain, pct, label, deling) == (3.375, 6.75, 33, "偏弱", False)
+    sup, drain, pct, label, deling = b.strength(["丙申", "癸巳", "庚戌"])  # 三柱也能算
+    assert pct == 48 and label == "中和"
+
+def test_cli_strength():
+    out = subprocess.run([sys.executable, os.path.join(HERE, "..", "scripts", "bazi_calc.py"),
+                          "strength", "--chart", "示例:甲子 丙寅 戊辰 庚申"], capture_output=True, text=True).stdout
+    assert "生扶占 33%" in out and "偏弱" in out
+
+def test_appendix_matches_script():
+    # SKILL.md 附录 B 必须和 scripts/bazi_calc.py 一字不差
+    skill = open(os.path.join(HERE, "..", "SKILL.md"), encoding="utf-8").read()
+    code = skill.split("```python\n", 1)[1].split("\n```", 1)[0]
+    script = open(os.path.join(HERE, "..", "scripts", "bazi_calc.py"), encoding="utf-8").read().rstrip("\n")
+    assert code == script
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

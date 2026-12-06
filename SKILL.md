@@ -65,6 +65,7 @@ description: "Plain-language 八字 (BaZi) readings whose point is application: 
 5. **时辰交界检查：** 真太阳时离时辰交界不到约 20 分钟，或出生时间只是大概，就把两个可能的时柱都排出来，并指出哪些结论依赖时柱。换算成钟表时间时，用截图里「输入时间」和「真太阳时」的差值，给出「钟表时间在 X 到 Y 之间，八字都一样」。
 6. **大运：** 阳年男、阴年女顺排；阴年男、阳年女逆排。脚本加 `--sex` 会给出起运岁数和每步大运的起始年。
 7. 没有时柱的盘（很多宠物就是）：只排三柱，凡涉及时柱和子女宫的判断都不做。
+8. **强弱先打分，再判断：** `chart` 的输出里有一行强弱打分（只有四柱时用 `strength --chart`）。打分是辅助，用来复核得令、得地、得势的判断，不替代判断。
 
 ## 三、A. 新盘完整解读（默认分三轮）
 
@@ -80,7 +81,7 @@ description: "Plain-language 八字 (BaZi) readings whose point is application: 
    - 支持地图：生日主的印、帮日主的比劫分别在哪里，透还是藏，远还是近；天干外显层有没有支持。
 4. **十神清单：** 按五类（同类、输出、钱、规则与压力、支持）逐个讲：管什么、在哪个位置、强弱、对这个人意味着什么。**明确指出缺哪个十神**，以及它在哪些年份会客串出现。
 5. **辨识度最高的特征（5 到 10 条）：** 每条按「这是什么（含原理）、位置为什么重要、程度有多强、落到这个人身上」讲透。优先找：天干的合与化、地支的阵营与缺的那把钥匙、伤官见官或杀印相生等结构、暗合、相害、空亡落在哪里、偏印与食神的关系、食伤混杂等。
-6. **逐字喜忌表：** 十天干、十二地支逐字标「喜、忌、中性」，每字一句理由（扶抑、调候、通关，或会和原局哪个字合冲）。这是以后看时段运势的查表依据。用户常读的盘，请她确认后存进她的记忆或项目说明。
+6. **逐字喜忌表：** 按 `references/xiji-method.md` 的固定步骤推（只装了这一个文件时，按附录 C 的简版）：打分，扶抑，调候，交叉核对，输出。十天干、十二地支逐字标「喜、忌、中性」，每字一句理由（扶抑、调候、通关，或会和原局哪个字合冲）；几种方法一致的说得笃定，有分歧的写明分歧和反面证据。这是以后看时段运势的查表依据。技术判断由读盘人负责，不请用户确认；用户常读的盘，推好后存进她的记忆或项目说明，日后按真实生活就地校准。
 7. **顺势的方向：** 这张盘的快路在哪里（什么方式做事最省力），慢路是什么样子。
 8. 第一轮结尾停一下，问对方接下来想先看哪一块（事业、感情、近几年，或最近在纠结的具体事），按那个顺序进入第二轮。
 
@@ -184,6 +185,7 @@ description: "Plain-language 八字 (BaZi) readings whose point is application: 
 - `python3 bazi_calc.py chart --date 1990-01-01 --time 14:30 --sex F --tz -8 --lon -122.3`（`--tz` 是出生地的 UTC 时差，默认 8；给了 `--lon` 才做经度校正的真太阳时）
 - `python3 bazi_calc.py period --chart "小白:丙申 癸巳 庚戌" --start 2026-12-01 --days 7`
 - `python3 bazi_calc.py period --chart "小白:丙申 癸巳 庚戌" --months 3`
+- `python3 bazi_calc.py strength --chart "我:甲子 丙寅 戊辰 庚申"`（只有四柱时的强弱打分）
 
 ```python
 #!/usr/bin/env python3
@@ -193,6 +195,7 @@ description: "Plain-language 八字 (BaZi) readings whose point is application: 
   python3 bazi_calc.py chart --date 1990-01-01 --time 14:30 --sex F [--tz 8] [--lon 116.4]
   python3 bazi_calc.py period --chart "小白:丙申 癸巳 庚戌" --chart "我:甲子 丙寅 戊辰 庚申" --start 2026-12-01 --days 7
   python3 bazi_calc.py period ... --months 3     # 按流月列出（每月一行）
+  python3 bazi_calc.py strength --chart "我:甲子 丙寅 戊辰 庚申"   # 只有四柱时的强弱打分
 """
 import argparse, datetime as dt
 from lunar_python import Solar
@@ -236,6 +239,30 @@ def changsheng(dm, zhi):
 def kongwang(gz):
     s, b = G.index(gz[0]), Z.index(gz[1]); head = (b - s) % 12
     return Z[(head + 10) % 12] + Z[(head + 11) % 12]
+
+SUPPORT = {"比肩", "劫财", "正印", "偏印"}
+
+def strength(ps):
+    """强弱打分（辅助，不替代判断）。天干各 1.0；地支藏干 本气 1.0、中气 0.5、余气 0.25；
+    月支藏干再乘 1.5；日干本身不计。生扶 = 印 + 比劫，损耗 = 食伤 + 财 + 官杀。"""
+    dm = ps[2][0]; sup = drain = 0.0
+    for i, p in enumerate(ps):
+        items = [] if i == 2 else [(p[0], 1.0)]
+        items += [(h, (1.0, 0.5, 0.25)[j] * (1.5 if i == 1 else 1.0)) for j, h in enumerate(HIDE[p[1]])]
+        for c, w in items:
+            if shishen(dm, c) in SUPPORT: sup += w
+            else: drain += w
+    pct = round(sup / (sup + drain) * 100)
+    label = ("极弱，考虑从弱" if pct < 20 else "偏弱" if pct < 40 else "中和" if pct <= 60
+             else "偏旺" if pct <= 80 else "极旺，考虑从强")
+    month_main = HIDE[ps[1][1]][0]
+    deling = shishen(dm, month_main) in SUPPORT
+    return sup, drain, pct, label, deling
+
+def strength_line(ps):
+    sup, drain, pct, label, deling = strength(ps)
+    return (f"强弱打分（辅助参考）：生扶 {sup:g}，损耗 {drain:g}，生扶占 {pct}%，{label}；"
+            f"月令{'得令' if deling else '不得令'}（月支本气 {HIDE[ps[1][1]][0]}）")
 
 def zhi_rel(a, b):
     p, out = frozenset((a, b)), []
@@ -334,6 +361,7 @@ def cmd_chart(a):
         hid = "、".join(f"{h}({shishen(dm, h)})" for h in HIDE[p[1]])
         print(f"| {n} | {p} | {'日主' if n == '日' else shishen(dm, p[0])} | {hid} | {changsheng(dm, p[1])} |")
     print(f"日空：{kongwang(ps[2])}")
+    print(strength_line(ps))
     rels = []
     for i in range(len(ps)):
         for j in range(i + 1, len(ps)):
@@ -364,5 +392,21 @@ if __name__ == "__main__":
     p = sp.add_parser("period"); p.add_argument("--chart", action="append", required=True)
     p.add_argument("--start", default=dt.date.today().isoformat()); p.add_argument("--days", type=int, default=7)
     p.add_argument("--months", type=int, default=0)
-    a = ap.parse_args(); cmd_chart(a) if a.cmd == "chart" else cmd_period(a)
+    s = sp.add_parser("strength"); s.add_argument("--chart", action="append", required=True)
+    a = ap.parse_args()
+    if a.cmd == "chart": cmd_chart(a)
+    elif a.cmd == "period": cmd_period(a)
+    else:
+        for name, ps in (parse_chart(c) for c in a.chart):
+            print(f"{name}：{' '.join(ps)}　{strength_line(ps)}")
 ```
+
+## 附录 C：喜忌推导法（简版）
+
+完整版见 `references/xiji-method.md`。
+
+1. **打分：** 跑 `strength`。生扶占比低于 40% 偏弱，40% 到 60% 中和，高于 60% 偏旺；低于 20% 或高于 80% 检查从格。打分只是辅助。
+2. **扶抑：** 用得令、得地、得势复核，再看合化是否成立、冲是否动根、三合三会是否成局。偏弱喜印比，偏旺喜食伤财官。
+3. **调候：** 冬寒先火，夏燥先水，秋金旺时木土多半要火，春木旺时土多半要火通关。再查《穷通宝鉴》该日干该月的原文，引用写出原句；查不到就说没查到，不凭印象补。
+4. **交叉核对：** 扶抑和调候一致的五行定为用神，说得笃定；不一致的写明分歧、理由和反面证据。参考《滴天髓》的日干性情，单独标出冲日支的字。
+5. **输出与校准：** 用神、喜神、忌神各一句；逐字表每字一句理由；以后和真实生活对不上时，就地修正那一个字。

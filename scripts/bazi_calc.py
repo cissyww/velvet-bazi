@@ -5,6 +5,7 @@
   python3 bazi_calc.py chart --date 1990-01-01 --time 14:30 --sex F [--tz 8] [--lon 116.4]
   python3 bazi_calc.py period --chart "小白:丙申 癸巳 庚戌" --chart "我:甲子 丙寅 戊辰 庚申" --start 2026-12-01 --days 7
   python3 bazi_calc.py period ... --months 3     # 按流月列出（每月一行）
+  python3 bazi_calc.py strength --chart "我:甲子 丙寅 戊辰 庚申"   # 只有四柱时的强弱打分
 """
 import argparse, datetime as dt
 from lunar_python import Solar
@@ -48,6 +49,30 @@ def changsheng(dm, zhi):
 def kongwang(gz):
     s, b = G.index(gz[0]), Z.index(gz[1]); head = (b - s) % 12
     return Z[(head + 10) % 12] + Z[(head + 11) % 12]
+
+SUPPORT = {"比肩", "劫财", "正印", "偏印"}
+
+def strength(ps):
+    """强弱打分（辅助，不替代判断）。天干各 1.0；地支藏干 本气 1.0、中气 0.5、余气 0.25；
+    月支藏干再乘 1.5；日干本身不计。生扶 = 印 + 比劫，损耗 = 食伤 + 财 + 官杀。"""
+    dm = ps[2][0]; sup = drain = 0.0
+    for i, p in enumerate(ps):
+        items = [] if i == 2 else [(p[0], 1.0)]
+        items += [(h, (1.0, 0.5, 0.25)[j] * (1.5 if i == 1 else 1.0)) for j, h in enumerate(HIDE[p[1]])]
+        for c, w in items:
+            if shishen(dm, c) in SUPPORT: sup += w
+            else: drain += w
+    pct = round(sup / (sup + drain) * 100)
+    label = ("极弱，考虑从弱" if pct < 20 else "偏弱" if pct < 40 else "中和" if pct <= 60
+             else "偏旺" if pct <= 80 else "极旺，考虑从强")
+    month_main = HIDE[ps[1][1]][0]
+    deling = shishen(dm, month_main) in SUPPORT
+    return sup, drain, pct, label, deling
+
+def strength_line(ps):
+    sup, drain, pct, label, deling = strength(ps)
+    return (f"强弱打分（辅助参考）：生扶 {sup:g}，损耗 {drain:g}，生扶占 {pct}%，{label}；"
+            f"月令{'得令' if deling else '不得令'}（月支本气 {HIDE[ps[1][1]][0]}）")
 
 def zhi_rel(a, b):
     p, out = frozenset((a, b)), []
@@ -146,6 +171,7 @@ def cmd_chart(a):
         hid = "、".join(f"{h}({shishen(dm, h)})" for h in HIDE[p[1]])
         print(f"| {n} | {p} | {'日主' if n == '日' else shishen(dm, p[0])} | {hid} | {changsheng(dm, p[1])} |")
     print(f"日空：{kongwang(ps[2])}")
+    print(strength_line(ps))
     rels = []
     for i in range(len(ps)):
         for j in range(i + 1, len(ps)):
@@ -176,4 +202,10 @@ if __name__ == "__main__":
     p = sp.add_parser("period"); p.add_argument("--chart", action="append", required=True)
     p.add_argument("--start", default=dt.date.today().isoformat()); p.add_argument("--days", type=int, default=7)
     p.add_argument("--months", type=int, default=0)
-    a = ap.parse_args(); cmd_chart(a) if a.cmd == "chart" else cmd_period(a)
+    s = sp.add_parser("strength"); s.add_argument("--chart", action="append", required=True)
+    a = ap.parse_args()
+    if a.cmd == "chart": cmd_chart(a)
+    elif a.cmd == "period": cmd_period(a)
+    else:
+        for name, ps in (parse_chart(c) for c in a.chart):
+            print(f"{name}：{' '.join(ps)}　{strength_line(ps)}")
