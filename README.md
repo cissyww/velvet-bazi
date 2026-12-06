@@ -26,6 +26,8 @@
 
 **提前知道那天是什么季节，就能选那天的快路。**这就是 Velvet BaZi 想做的事。
 
+![顺势日历示例：两天的提醒](assets/flow-calendar.png)
+
 ## 三种用法
 
 | 用法 | 你会得到什么 | 你可以这样说 |
@@ -58,7 +60,13 @@
 
 **claude.ai（最简单）**：下载 [`dist/velvet-bazi.zip`](https://github.com/cissyww/velvet-bazi/raw/main/dist/velvet-bazi.zip)，在 Claude 的 skills 设置里上传。只上传 `SKILL.md` 也能用：脚本完整附在附录 B，喜忌推导法的简版在附录 C。
 
-**Claude Code**
+**一行安装（Claude Code、Codex、Cursor 等）**：用 [skills](https://skills.sh) 命令行工具
+
+```bash
+npx skills add cissyww/velvet-bazi
+```
+
+**Claude Code（手动）**
 
 ```bash
 git clone https://github.com/cissyww/velvet-bazi ~/.claude/skills/bazi-reading
@@ -82,6 +90,7 @@ references/xiji-method.md    喜忌推导法（完整版）
 tests/                       脚本测试，含黄金用例
 examples/                    示例：脚本输出、顺势日历
 dist/velvet-bazi.zip         打包好的 skill，可直接上传到 claude.ai
+assets/                      首页截图、分享预览图
 requirements.txt             Python 依赖
 ```
 
