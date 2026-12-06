@@ -56,7 +56,7 @@
 
 ## 安装
 
-**claude.ai（最简单）**：到 [Releases](https://github.com/cissyww/velvet-bazi/releases) 下载 `velvet-bazi.zip`，在 Claude 的 skills 设置里上传。只上传 `SKILL.md` 也能用：脚本完整附在附录 B，喜忌推导法的简版在附录 C。
+**claude.ai（最简单）**：下载 [`dist/velvet-bazi.zip`](https://github.com/cissyww/velvet-bazi/raw/main/dist/velvet-bazi.zip)，在 Claude 的 skills 设置里上传。只上传 `SKILL.md` 也能用：脚本完整附在附录 B，喜忌推导法的简版在附录 C。
 
 **Claude Code**
 
@@ -81,6 +81,7 @@ scripts/bazi_calc.py         排盘、流年流月流日、强弱打分的计算
 references/xiji-method.md    喜忌推导法（完整版）
 tests/                       脚本测试，含黄金用例
 examples/                    示例：脚本输出、顺势日历
+dist/velvet-bazi.zip         打包好的 skill，可直接上传到 claude.ai
 requirements.txt             Python 依赖
 ```
 
